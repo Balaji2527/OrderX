@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Products - OrderX{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <!-- Filters Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="card p-4">
+                <h5 class="mb-4"><i class="bi bi-funnel me-2"></i>Filters</h5>
+
+                <form action="{{ url_for('search') }}" method="GET">
+                    {% if query %}
+                    <input type="hidden" name="q" value="{{ query }}">
+                    {% endif %}
+
+                    <!-- Categories -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Category</label>
+                        <select name="category" class="form-select">
+                            <option value="">All Categories</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat }}" {% if category==cat %}selected{% endif %}>{{ cat }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Price Range -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Price Range</label>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <input type="number" name="min_price" class="form-control" placeholder="Min"
+                                    value="{{ min_price or '' }}">
+                            </div>
+                            <div class="col-6">
+                                <input type="number" name="max_price" class="form-control" placeholder="Max"
+                                    value="{{ max_price or '' }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sort By -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Sort By</label>
+                        <select name="sort" class="form-select">
+                            <option value="relevance" {% if sort=='relevance' %}selected{% endif %}>Relevance</option>
+                            <option value="price_low" {% if sort=='price_low' %}selected{% endif %}>Price: Low to High
+                            </option>
+                            <option value="price_high" {% if sort=='price_high' %}selected{% endif %}>Price: High to Low
+                            </option>
+                            <option value="rating" {% if sort=='rating' %}selected{% endif %}>Rating</option>
+                            <option value="newest" {% if sort=='newest' %}selected{% endif %}>Newest First</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-filter me-2"></i>Apply Filters
+                    </button>
+                </form>
+
+                {% if query or category or min_price or max_price %}
+                <a href="{{ url_for('products') }}" class="btn btn-outline-secondary w-100 mt-2">
+                    <i class="bi bi-x-circle me-2"></i>Clear Filters
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="col-lg-9">
+            <!-- Results Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    {% if query %}
+                    <h4 class="mb-1">Search results for "{{ query }}"</h4>
+                    {% elif category %}
+                    <h4 class="mb-1">{{ category }}</h4>
+                    {% else %}
+                    <h4 class="mb-1">All Products</h4>
+                    {% endif %}
+                    <p class="text-muted mb-0">{{ products|length }} products found</p>
+                </div>
+            </div>
+
+            {% if products %}
+            <div class="row g-4">
+                {% for product in products %}
+                <div class="col-6 col-md-4">
+                    <div class="card product-card h-100">
+                        <div class="quick-actions">
+                            {% if current_user %}
+                            <form action="{{ url_for('add_to_wishlist', product_id=product.product_id) }}" method="POST"
+                                class="d-inline">
+                                <button type="submit" class="quick-action-btn" title="Add to Wishlist">
+                                    <i class="bi bi-heart"></i>
+                                </button>
+                            </form>
+                            <form action="{{ url_for('add_to_cart', product_id=product.product_id) }}" method="POST"
+                                class="d-inline">
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="quick-action-btn" title="Add to Cart">
+                                    <i class="bi bi-cart-plus"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                        <a href="{{ url_for('product_detail', product_id=product.product_id) }}">
+                            <div class="product-image">
+                                {% if product.images and product.images[0] %}
+                                <img src="{{ product.images[0] }}" alt="{{ product.name }}"
+                                    onerror="this.src='https://via.placeholder.com/200x200?text=Product'">
+                                {% else %}
+                                <img src="https://via.placeholder.com/200x200?text=Product" alt="{{ product.name }}">
+                                {% endif %}
+                            </div>
+                        </a>
+                        <div class="card-body">
+                            <span class="product-category">{{ product.category }}</span>
+                            <a href="{{ url_for('product_detail', product_id=product.product_id) }}"
+                                class="text-decoration-none">
+                                <h5 class="product-title">{{ product.name }}</h5>
+                            </a>
+                            <div class="rating mb-2">
+                                {% for i in range(5) %}
+                                {% if i < product.rating|int %} <i class="bi bi-star-fill star"></i>
+                                    {% elif i < product.rating %} <i class="bi bi-star-half star"></i>
+                                        {% else %}
+                                        <i class="bi bi-star star empty"></i>
+                                        {% endif %}
+                                        {% endfor %}
+                                        <span class="rating-text">({{ product.review_count }})</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="product-price">₹{{ "%.2f"|format(product.price) }}</span>
+                                {% if product.stock > 0 %}
+                                <span class="badge badge-success">In Stock</span>
+                                {% else %}
+                                <span class="badge badge-danger">Out of Stock</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="icon">
+                    <i class="bi bi-search"></i>
+                </div>
+                <h3>No products found</h3>
+                <p>Try adjusting your search or filter criteria.</p>
+                <a href="{{ url_for('products') }}" class="btn btn-primary">Browse All Products</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

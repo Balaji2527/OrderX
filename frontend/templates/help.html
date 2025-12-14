@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Help Center - OrderX{% endblock %}
+
+{% block content %}
+<div class="bg-primary text-white py-5">
+    <div class="container text-center">
+        <h1 class="mb-3">How can we help you?</h1>
+        <div class="bg-white rounded p-1 mx-auto" style="max-width: 600px;">
+            <div class="input-group">
+                <span class="input-group-text bg-white border-0"><i class="bi bi-search"></i></span>
+                <input type="text" class="form-control border-0"
+                    placeholder="Type your issue (e.g., 'Where is my order?')" style="box-shadow: none;">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <!-- Quick Actions -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <a href="{{ url_for('orders') }}" class="text-decoration-none">
+                <div class="card h-100 hover-shadow transition">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <img src="https://m.media-amazon.com/images/G/31/x-locale/cs/help/images/gateway/box-2._CB659187652_.png"
+                            width="50" alt="Orders">
+                        <div>
+                            <h5 class="mb-1 text-dark">Your Orders</h5>
+                            <p class="mb-0 text-muted small">Track packages, edit or cancel orders</p>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="#" class="text-decoration-none">
+                <div class="card h-100 hover-shadow transition">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <img src="https://m.media-amazon.com/images/G/31/x-locale/cs/help/images/gateway/returns-box-blue-border._CB659051871_.png"
+                            width="50" alt="Returns">
+                        <div>
+                            <h5 class="mb-1 text-dark">Returns & Refunds</h5>
+                            <p class="mb-0 text-muted small">Return or exchange items</p>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="#" class="text-decoration-none">
+                <div class="card h-100 hover-shadow transition">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <img src="https://m.media-amazon.com/images/G/31/x-locale/cs/help/images/gateway/manage-address-blue-border._CB659051871_.png"
+                            width="50" alt="Address">
+                        <div>
+                            <h5 class="mb-1 text-dark">Manage Addresses</h5>
+                            <p class="mb-0 text-muted small">Update delivery addresses</p>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <h3 class="mb-4">Browse Help Topics</h3>
+
+            <div class="list-group list-group-flush border rounded mb-4">
+                <a href="#"
+                    class="list-group-item list-group-item-action py-3 d-flex justify-content-between align-items-center">
+                    <span>Recommended Topics</span>
+                    <i class="bi bi-chevron-right text-muted"></i>
+                </a>
+                <a href="#"
+                    class="list-group-item list-group-item-action py-3 d-flex justify-content-between align-items-center">
+                    <span>Shipping & Delivery</span>
+                    <i class="bi bi-chevron-right text-muted"></i>
+                </a>
+                <a href="#"
+                    class="list-group-item list-group-item-action py-3 d-flex justify-content-between align-items-center">
+                    <span>Amazon Prime</span>
+                    <i class="bi bi-chevron-right text-muted"></i>
+                </a>
+                <a href="#"
+                    class="list-group-item list-group-item-action py-3 d-flex justify-content-between align-items-center">
+                    <span>Payments & Pricing</span>
+                    <i class="bi bi-chevron-right text-muted"></i>
+                </a>
+            </div>
+
+            <div class="p-4 bg-light rounded" id="chat">
+                <h4>Need more help?</h4>
+                <p>Chat with our AI Assistant for instant support on order tracking, refunds, and more.</p>
+                <a href="{{ url_for('customer_chat') }}" class="btn btn-primary">Start Chat</a>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">Customer Service</h5>
+                    <p class="card-text">Contact us via phone or email.</p>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="bi bi-telephone-fill me-2"></i> 1800-ORDERX (Toll Free)</li>
+                        <li class="mb-2"><i class="bi bi-envelope-fill me-2"></i> cs@orderx.com</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

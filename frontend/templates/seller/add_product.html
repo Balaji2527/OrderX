@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Add Product - Seller - OrderX{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-white py-3">
+                    <h4 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Add New Product</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form action="{{ url_for('add_product') }}" method="POST">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="name" class="form-label">Product Name *</label>
+                                <input type="text" class="form-control" id="name" name="name"
+                                    placeholder="Enter product name" required>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="description" class="form-label">Description *</label>
+                                <textarea class="form-control" id="description" name="description" rows="4"
+                                    placeholder="Describe your product in detail..." required></textarea>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="price" class="form-label">Price (₹) *</label>
+                                <input type="number" step="0.01" min="0" class="form-control" id="price" name="price"
+                                    placeholder="0.00" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="stock" class="form-label">Stock Quantity *</label>
+                                <input type="number" min="0" class="form-control" id="stock" name="stock"
+                                    placeholder="0" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="category" class="form-label">Category *</label>
+                                <select class="form-select" id="category" name="category" required>
+                                    <option value="">Select Category</option>
+                                    <option value="Electronics">Electronics</option>
+                                    <option value="Fashion">Fashion</option>
+                                    <option value="Home & Kitchen">Home & Kitchen</option>
+                                    <option value="Accessories">Accessories</option>
+                                    <option value="Books">Books</option>
+                                    <option value="Sports">Sports</option>
+                                    <option value="Health & Beauty">Health & Beauty</option>
+                                    <option value="Toys & Games">Toys & Games</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="brand" class="form-label">Brand</label>
+                                <input type="text" class="form-control" id="brand" name="brand"
+                                    placeholder="Brand name">
+                            </div>
+
+                            <div class="col-12">
+                                <label for="image_url" class="form-label">Image URL</label>
+                                <input type="url" class="form-control" id="image_url" name="image_url"
+                                    placeholder="https://example.com/image.jpg">
+                                <small class="text-muted">Paste a URL to your product image</small>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="alert alert-info">
+                                    <i class="bi bi-info-circle me-2"></i>
+                                    Your product will be reviewed by admin before it goes live.
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="bi bi-check-circle me-2"></i>Submit Product
+                                </button>
+                                <a href="{{ url_for('seller_products') }}"
+                                    class="btn btn-outline-secondary btn-lg ms-2">
+                                    Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

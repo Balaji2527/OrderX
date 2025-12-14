@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - OrderX{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="dashboard-sidebar">
+                <div class="text-center mb-4">
+                    <div class="bg-danger text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                        style="width: 80px; height: 80px; font-size: 2rem;">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <h5 class="mb-0">{{ current_user }}</h5>
+                    <span class="badge badge-danger">Administrator</span>
+                </div>
+
+                <nav class="nav flex-column">
+                    <a class="nav-link active" href="{{ url_for('admin_dashboard') }}">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="{{ url_for('admin_users') }}">
+                        <i class="bi bi-people"></i> Users
+                    </a>
+                    <a class="nav-link" href="{{ url_for('admin_products') }}">
+                        <i class="bi bi-box"></i> Products
+                    </a>
+                    <a class="nav-link" href="{{ url_for('admin_orders') }}">
+                        <i class="bi bi-receipt"></i> Orders
+                    </a>
+                    <a class="nav-link" href="{{ url_for('admin_reports') }}">
+                        <i class="bi bi-file-earmark-bar-graph"></i> Reports
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-lg-9">
+            <h2 class="mb-4">Admin Dashboard</h2>
+
+            <!-- Stats Cards -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-6 col-lg-3">
+                    <div class="stat-card">
+                        <div class="stat-icon primary">
+                            <i class="bi bi-people"></i>
+                        </div>
+                        <div>
+                            <div class="stat-value">{{ stats.total_users }}</div>
+                            <div class="stat-label">Total Users</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="stat-card">
+                        <div class="stat-icon success">
+                            <i class="bi bi-box"></i>
+                        </div>
+                        <div>
+                            <div class="stat-value">{{ stats.total_products }}</div>
+                            <div class="stat-label">Products</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="stat-card">
+                        <div class="stat-icon warning">
+                            <i class="bi bi-clock"></i>
+                        </div>
+                        <div>
+                            <div class="stat-value">{{ stats.pending_approval }}</div>
+                            <div class="stat-label">Pending Approval</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="stat-card">
+                        <div class="stat-icon info">
+                            <i class="bi bi-currency-rupee"></i>
+                        </div>
+                        <div>
+                            <div class="stat-value">₹{{ "%.0f"|format(stats.total_revenue) }}</div>
+                            <div class="stat-label">Revenue</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Recent Users -->
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                            <h5 class="mb-0"><i class="bi bi-people me-2"></i>Recent Users</h5>
+                            <a href="{{ url_for('admin_users') }}" class="btn btn-sm btn-outline-primary">View All</a>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Role</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for user in users %}
+                                        <tr>
+                                            <td>
+                                                <strong>{{ user.name }}</strong>
+                                                <small class="d-block text-muted">{{ user.email }}</small>
+                                            </td>
+                                            <td><span
+                                                    class="badge badge-{{ 'danger' if user.role == 'admin' else 'success' if user.role == 'seller' else 'info' }}">{{
+                                                    user.role|title }}</span></td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Orders -->
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                            <h5 class="mb-0"><i class="bi bi-receipt me-2"></i>Recent Orders</h5>
+                            <a href="{{ url_for('admin_orders') }}" class="btn btn-sm btn-outline-primary">View All</a>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Order ID</th>
+                                            <th>Amount</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for order in orders %}
+                                        <tr>
+                                            <td>{{ order.order_id[:12] }}...</td>
+                                            <td>₹{{ "%.2f"|format(order.total_price) }}</td>
+                                            <td><span class="badge status-{{ order.status }}">{{
+                                                    order.status|replace('_', ' ')|title }}</span></td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Pending Approval -->
+            {% if stats.pending_approval > 0 %}
+            <div class="card mt-4">
+                <div
+                    class="card-header bg-warning bg-opacity-25 d-flex justify-content-between align-items-center py-3">
+                    <h5 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Products Pending Approval</h5>
+                    <a href="{{ url_for('admin_products') }}" class="btn btn-sm btn-warning">Review All</a>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">You have <strong>{{ stats.pending_approval }}</strong> product(s) waiting for
+                        approval.</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - OrderX{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('products') }}">Products</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('search', category=product.category) }}">{{ product.category
+                    }}</a></li>
+            <li class="breadcrumb-item active">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Product Images -->
+        <div class="col-lg-5 mb-4">
+            <div class="card">
+                <div class="product-image" style="height: 400px;">
+                    {% if product.images and product.images[0] %}
+                    <img src="{{ product.images[0] }}" alt="{{ product.name }}" id="mainImage" class="img-fluid"
+                        style="max-height: 100%; width: auto;"
+                        onerror="this.src='https://via.placeholder.com/400x400?text=Product'">
+                    {% else %}
+                    <img src="https://via.placeholder.com/400x400?text=Product" alt="{{ product.name }}" id="mainImage"
+                        class="img-fluid">
+                    {% endif %}
+                </div>
+                {% if product.images and product.images|length > 1 %}
+                <div class="p-3 d-flex gap-2">
+                    {% for img in product.images %}
+                    <div class="border rounded p-2 cursor-pointer"
+                        onclick="document.getElementById('mainImage').src='{{ img }}'">
+                        <img src="{{ img }}" alt="Thumbnail" style="width: 60px; height: 60px; object-fit: contain;"
+                            onerror="this.src='https://via.placeholder.com/60x60?text=Img'">
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Product Details -->
+        <div class="col-lg-7">
+            <span class="product-category mb-2 d-inline-block">{{ product.category }}</span>
+            <h1 class="mb-3">{{ product.name }}</h1>
+
+            <!-- Rating -->
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="rating">
+                    {% for i in range(5) %}
+                    {% if i < product.rating|int %} <i class="bi bi-star-fill star"></i>
+                        {% elif i < product.rating %} <i class="bi bi-star-half star"></i>
+                            {% else %}
+                            <i class="bi bi-star star empty"></i>
+                            {% endif %}
+                            {% endfor %}
+                </div>
+                <span class="text-muted">{{ product.rating }} ({{ product.review_count }} reviews)</span>
+            </div>
+
+            <!-- Price -->
+            <div class="mb-4">
+                <span class="display-5 fw-bold text-dark">₹{{ "%.2f"|format(product.price) }}</span>
+                <span class="text-muted ms-2">Inclusive of all taxes</span>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex gap-3 mb-4">
+                {% if product.stock > 0 %}
+                <form action="{{ url_for('add_to_cart', product_id=product.product_id) }}" method="POST"
+                    class="flex-grow-1">
+                    <button type="submit" class="btn btn-warning w-100 py-3 rounded-pill fw-bold shadow-sm border-0"
+                        style="background-color: #FFD814;">
+                        Add to Cart
+                    </button>
+                </form>
+                <form action="{{ url_for('add_to_cart', product_id=product.product_id) }}" method="POST"
+                    class="flex-grow-1">
+                    <input type="hidden" name="buy_now" value="true">
+                    <button type="submit" class="btn btn-warning w-100 py-3 rounded-pill fw-bold shadow-sm border-0"
+                        style="background-color: #FFA41C;">
+                        Buy Now
+                    </button>
+                </form>
+                {% else %}
+                <button class="btn btn-secondary w-100 py-3 rounded-pill disabled" disabled>Out of Stock</button>
+                {% endif %}
+            </div>
+
+            <!-- Stock Status -->
+            <div class="mb-4">
+                {% if product.stock > 10 %}
+                <span class="badge badge-success fs-6 py-2 px-3">
+                    <i class="bi bi-check-circle me-1"></i>In Stock
+                </span>
+                {% elif product.stock > 0 %}
+                <span class="badge badge-warning fs-6 py-2 px-3">
+                    <i class="bi bi-exclamation-circle me-1"></i>Only {{ product.stock }} left!
+                </span>
+                {% else %}
+                <span class="badge badge-danger fs-6 py-2 px-3">
+                    <i class="bi bi-x-circle me-1"></i>Out of Stock
+                </span>
+                {% endif %}
+            </div>
+
+            <!-- Premium Services & Offers -->
+            <div class="card bg-light border-0 mb-4">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-3"><i class="bi bi-tag-fill text-success me-2"></i>Available Offers</h6>
+
+                    <div class="d-flex align-items-start gap-2 mb-2">
+                        <i class="bi bi-bank2 text-muted mt-1"></i>
+                        <div>
+                            <strong class="d-block" style="font-size: 0.9rem;">Bank Offer</strong>
+                            <p class="mb-0 small text-muted">10% Instant Discount on HDFC Bank Credit Cards, up to
+                                ₹1500.</p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start gap-2 mb-2">
+                        <i class="bi bi-calendar-check text-muted mt-1"></i>
+                        <div>
+                            <strong class="d-block" style="font-size: 0.9rem;">No Cost EMI</strong>
+                            <p class="mb-0 small text-muted">Upto ₹3,000 EMI interest savings on select Credit Cards</p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start gap-2">
+                        <i class="bi bi-people-fill text-muted mt-1"></i>
+                        <div>
+                            <strong class="d-block" style="font-size: 0.9rem;">Partner Offer</strong>
+                            <p class="mb-0 small text-muted">Get GST invoice and save up to 28% on business purchases.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Guarantee Icons -->
+            <div class="row text-center mb-4">
+                <div class="col-3">
+                    <div class="d-flex flex-column align-items-center">
+                        <div class="bg-white rounded-circle p-2 shadow-sm mb-2"
+                            style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-arrow-repeat text-primary h4 mb-0"></i>
+                        </div>
+                        <span class="small text-muted" style="line-height: 1.2;">7 days Replacement</span>
+                    </div>
+                </div>
+                <div class="col-3">
+                    <div class="d-flex flex-column align-items-center">
+                        <div class="bg-white rounded-circle p-2 shadow-sm mb-2"
+                            style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-truck text-primary h4 mb-0"></i>
+                        </div>
+                        <span class="small text-muted" style="line-height: 1.2;">Free Delivery</span>
+                    </div>
+                </div>
+                <div class="col-3">
+                    <div class="d-flex flex-column align-items-center">
+                        <div class="bg-white rounded-circle p-2 shadow-sm mb-2"
+                            style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-shield-check text-primary h4 mb-0"></i>
+                        </div>
+                        <span class="small text-muted" style="line-height: 1.2;">1 Year Warranty</span>
+                    </div>
+                </div>
+                <div class="col-3">
+                    <div class="d-flex flex-column align-items-center">
+                        <div class="bg-white rounded-circle p-2 shadow-sm mb-2"
+                            style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-award text-primary h4 mb-0"></i>
+                        </div>
+                        <span class="small text-muted" style="line-height: 1.2;">Top Brand</span>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <!-- Description & About Item -->
+            <div class="mb-4">
+                <h5 class="fw-bold">About this item</h5>
+                <p class="text-muted">{{ product.description }}</p>
+
+                {% if product.features %}
+                <ul class="list-unstyled mt-3">
+                    {% for feature in product.features %}
+                    <li class="mb-2 d-flex align-items-start gap-2">
+                        <i class="bi bi-check2-circle text-success mt-1"></i>
+                        <span>{{ feature }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <ul class="list-unstyled mt-3">
+                    <li class="mb-2 d-flex align-items-start gap-2"><i class="bi bi-dot mt-1"></i><span>High quality
+                            material ensuring durability and comfort.</span></li>
+                    <li class="mb-2 d-flex align-items-start gap-2"><i class="bi bi-dot mt-1"></i><span>Designed for
+                            modern lifestyle usage.</span></li>
+                    <li class="mb-2 d-flex align-items-start gap-2"><i class="bi bi-dot mt-1"></i><span>Standard
+                            warranty applicable.</span></li>
+                </ul>
+                {% endif %}
+            </div>
+
+            <!-- Seller Info (Subtle) -->
+            <div class="mb-4 small text-muted">
+                Sold by <strong class="text-dark">{{ product.seller_name }}</strong> and Fulfilled by
+                <strong>OrderX</strong>.
+            </div>
+        </div>
+    </div>
+
+    <!-- Reviews Section -->
+    <div class="mt-5">
+        <h3 class="section-title">Customer Reviews</h3>
+
+        {% if current_user %}
+        <!-- Add Review Form -->
+        <div class="card p-4 mb-4">
+            <h5 class="mb-3">Write a Review</h5>
+            <form action="{{ url_for('add_review', product_id=product.product_id) }}" method="POST">
+                <div class="mb-3">
+                    <label class="form-label">Your Rating</label>
+                    <div class="d-flex gap-2">
+                        {% for i in range(1, 6) %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="rating" id="rating{{ i }}"
+                                value="{{ i }}" required>
+                            <label class="form-check-label" for="rating{{ i }}">
+                                {{ i }} <i class="bi bi-star-fill text-warning"></i>
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="comment" class="form-label">Your Review</label>
+                    <textarea class="form-control" id="comment" name="comment" rows="3"
+                        placeholder="Share your experience with this product..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-send me-2"></i>Submit Review
+                </button>
+            </form>
+        </div>
+        {% endif %}
+
+        <!-- Reviews List -->
+        {% if reviews %}
+        <div class="reviews-list">
+            {% for review in reviews %}
+            <div class="review-card {% if review.is_flagged %}flagged{% endif %}">
+                <div class="reviewer">
+                    <div class="reviewer-avatar">{{ review.user_name[0] }}</div>
+                    <div>
+                        <strong>{{ review.user_name }}</strong>
+                        <div class="rating">
+                            {% for i in range(5) %}
+                            <i
+                                class="bi bi-star{% if i < review.rating %}-fill{% endif %} star{% if i >= review.rating %} empty{% endif %}"></i>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% if review.is_flagged %}
+                    <span class="badge badge-warning ms-auto">
+                        <i class="bi bi-flag me-1"></i>Flagged
+                    </span>
+                    {% endif %}
+                </div>
+                <p class="review-text">{{ review.comment }}</p>
+                <small class="text-muted">{{ review.created_at }}</small>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <i class="bi bi-chat-left-text text-muted fs-1"></i>
+            <p class="text-muted mt-2">No reviews yet. Be the first to review!</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Similar Products -->
+    {% if similar_products %}
+    <div class="mt-5">
+        <h3 class="section-title">Similar Products</h3>
+        <div class="row g-4">
+            {% for prod in similar_products %}
+            <div class="col-6 col-md-3">
+                <div class="card product-card h-100">
+                    <a href="{{ url_for('product_detail', product_id=prod.product_id) }}">
+                        <div class="product-image">
+                            {% if prod.images and prod.images[0] %}
+                            <img src="{{ prod.images[0] }}" alt="{{ prod.name }}"
+                                onerror="this.src='https://via.placeholder.com/200x200?text=Product'">
+                            {% else %}
+                            <img src="https://via.placeholder.com/200x200?text=Product" alt="{{ prod.name }}">
+                            {% endif %}
+                        </div>
+                    </a>
+                    <div class="card-body">
+                        <a href="{{ url_for('product_detail', product_id=prod.product_id) }}"
+                            class="text-decoration-none">
+                            <h5 class="product-title">{{ prod.name }}</h5>
+                        </a>
+                        <span class="product-price">₹{{ "%.2f"|format(prod.price) }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

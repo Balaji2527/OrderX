@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+
+{% block title %}OrderX - Shop Smart, Live Better{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<!-- Hero Carousel -->
+<div id="heroCarousel" class="carousel slide" data-bs-ride="carousel">
+    <div class="carousel-indicators">
+        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
+    </div>
+    <div class="carousel-inner">
+        <div class="carousel-item active"
+            style="height: 400px; background: linear-gradient(135deg, #1A1A2E 0%, #16213e 100%);">
+            <div class="container h-100 d-flex align-items-center">
+                <div class="row w-100 align-items-center">
+                    <div class="col-lg-6 text-white ps-5">
+                        <span class="badge bg-warning text-dark mb-2">New Arrival</span>
+                        <h1 class="display-4 fw-bold mb-3">iPhone 15 Pro Titanium</h1>
+                        <p class="lead mb-4">So strong. So light. So Pro. Experience the new A17 Pro chip.</p>
+                        <a href="{{ url_for('search', category='Electronics') }}" class="btn btn-primary btn-lg">Shop
+                            Now</a>
+                    </div>
+                    <div class="col-lg-6 text-center">
+                        <img src="https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&q=80&w=800"
+                            class="img-fluid" style="max-height: 350px; border-radius: 20px;" alt="iPhone 15">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="carousel-item"
+            style="height: 400px; background: linear-gradient(135deg, #2C3E50 0%, #000000 100%);">
+            <div class="container h-100 d-flex align-items-center">
+                <div class="row w-100 align-items-center">
+                    <div class="col-lg-6 text-white ps-5">
+                        <span class="badge bg-danger mb-2">Limited Offer</span>
+                        <h1 class="display-4 fw-bold mb-3">Sony WH-1000XM5</h1>
+                        <p class="lead mb-4">Your world. Nothing else. Industry-leading noise cancellation.</p>
+                        <a href="{{ url_for('search', category='Electronics') }}"
+                            class="btn btn-light btn-lg text-primary fw-bold">Buy Now</a>
+                    </div>
+                    <div class="col-lg-6 text-center">
+                        <img src="https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?auto=format&fit=crop&q=80&w=800"
+                            class="img-fluid" style="max-height: 350px; border-radius: 20px;" alt="Headphones">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="carousel-item"
+            style="height: 400px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <div class="container h-100 d-flex align-items-center">
+                <div class="row w-100 align-items-center">
+                    <div class="col-lg-6 text-white ps-5">
+                        <span class="badge bg-white text-primary mb-2">Summer Collection</span>
+                        <h1 class="display-4 fw-bold mb-3">Upgrade Your Wardrobe</h1>
+                        <p class="lead mb-4">Get up to 50% off on top fashion brands.</p>
+                        <a href="{{ url_for('search', category='Fashion') }}" class="btn btn-warning btn-lg">Explore
+                            Deals</a>
+                    </div>
+                    <div class="col-lg-6 text-center">
+                        <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&q=80&w=800"
+                            class="img-fluid" style="max-height: 350px; border-radius: 20px;" alt="Fashion">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+    </button>
+</div>
+
+<!-- Categories Circle Navigation -->
+<section class="py-4 bg-white border-bottom">
+    <div class="container">
+        <div class="d-flex justify-content-start overflow-auto flex-nowrap pb-2"
+            style="gap: 1.5rem; -webkit-overflow-scrolling: touch;">
+            {% set category_images = {
+            'Electronics': 'https://images.unsplash.com/photo-1498049860654-af1a5c5668ba?w=100&h=100&fit=crop',
+            'Fashion': 'https://images.unsplash.com/photo-1445205170230-053b83016050?w=100&h=100&fit=crop',
+            'Home & Kitchen': 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=100&h=100&fit=crop',
+            'Accessories': 'https://images.unsplash.com/photo-1576053139778-7e32f2ae3cfd?w=100&h=100&fit=crop',
+            'Books': 'https://images.unsplash.com/photo-1512820790803-83ca734da794?w=100&h=100&fit=crop',
+            'Sports': 'https://images.unsplash.com/photo-1517649763962-0c623066013b?w=100&h=100&fit=crop',
+            'Toys': 'https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?w=100&h=100&fit=crop',
+            'Beauty': 'https://images.unsplash.com/photo-1596462502278-27bfdd403348?w=100&h=100&fit=crop'
+            } %}
+            {% for category in categories %}
+            <a href="{{ url_for('search', category=category) }}"
+                class="text-decoration-none text-center d-flex flex-column align-items-center" style="min-width: 80px;">
+                <div
+                    style="width: 70px; height: 70px; border-radius: 50%; overflow: hidden; margin-bottom: 0.5rem; border: 2px solid #eee; transition: transform 0.2s;">
+                    <img src="{{ category_images.get(category, 'https://images.unsplash.com/photo-1472851294608-415105022054?w=100&h=100&fit=crop') }}"
+                        alt="{{ category }}" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                <span class="small fw-bold text-dark text-truncate" style="max-width: 80px;">{{ category }}</span>
+            </a>
+            {% endfor %}
+            <a href="{{ url_for('products') }}"
+                class="text-decoration-none text-center d-flex flex-column align-items-center" style="min-width: 80px;">
+                <div
+                    style="width: 70px; height: 70px; border-radius: 50%; background: #f8f9fa; display: flex; align-items: center; justify-content: center; margin-bottom: 0.5rem; border: 2px solid #eee;">
+                    <i class="bi bi-grid-fill text-muted fs-4"></i>
+                </div>
+                <span class="small fw-bold text-dark">View All</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <h2 class="section-title">Featured Products</h2>
+        <div class="row g-4">
+            {% for product in products %}
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="card product-card h-100">
+                    <div class="quick-actions">
+                        {% if current_user %}
+                        <form action="{{ url_for('add_to_wishlist', product_id=product.product_id) }}" method="POST"
+                            class="d-inline">
+                            <button type="submit" class="quick-action-btn" title="Add to Wishlist">
+                                <i class="bi bi-heart"></i>
+                            </button>
+                        </form>
+                        <form action="{{ url_for('add_to_cart', product_id=product.product_id) }}" method="POST"
+                            class="d-inline">
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="quick-action-btn" title="Add to Cart">
+                                <i class="bi bi-cart-plus"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                    <a href="{{ url_for('product_detail', product_id=product.product_id) }}">
+                        <div class="product-image">
+                            {% if product.images and product.images[0] %}
+                            <img src="{{ product.images[0] }}" alt="{{ product.name }}"
+                                onerror="this.src='https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400'">
+                            {% else %}
+                            <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400"
+                                alt="{{ product.name }}">
+                            {% endif %}
+                        </div>
+                    </a>
+                    <div class="card-body">
+                        <span class="product-category">{{ product.category }}</span>
+                        <a href="{{ url_for('product_detail', product_id=product.product_id) }}"
+                            class="text-decoration-none">
+                            <h5 class="product-title">{{ product.name }}</h5>
+                        </a>
+                        <div class="rating mb-2">
+                            {% for i in range(5) %}
+                            {% if i < product.rating|int %} <i class="bi bi-star-fill star"></i>
+                                {% elif i < product.rating %} <i class="bi bi-star-half star"></i>
+                                    {% else %}
+                                    <i class="bi bi-star star empty"></i>
+                                    {% endif %}
+                                    {% endfor %}
+                                    <span class="rating-text">({{ product.review_count }})</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="product-price">₹{{ "%.2f"|format(product.price) }}</span>
+                            {% if product.stock > 0 %}
+                            <span class="badge badge-success">In Stock</span>
+                            {% else %}
+                            <span class="badge badge-danger">Out of Stock</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-5">
+            <a href="{{ url_for('products') }}" class="btn btn-primary btn-lg">
+                View All Products <i class="bi bi-arrow-right ms-2"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Recommendations Section -->
+{% if recommendations %}
+<section class="py-5">
+    <div class="container">
+        <h2 class="section-title">
+            <i class="bi bi-stars text-warning"></i>
+            Recommended for You
+        </h2>
+        <div class="row g-4">
+            {% for product in recommendations[:4] %}
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="card product-card h-100">
+                    <a href="{{ url_for('product_detail', product_id=product.product_id) }}">
+                        <div class="product-image">
+                            {% if product.images and product.images[0] %}
+                            <img src="{{ product.images[0] }}" alt="{{ product.name }}"
+                                onerror="this.src='https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400'">
+                            {% else %}
+                            <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400"
+                                alt="{{ product.name }}">
+                            {% endif %}
+                        </div>
+                    </a>
+                    <div class="card-body">
+                        <span class="product-category">{{ product.category }}</span>
+                        <a href="{{ url_for('product_detail', product_id=product.product_id) }}"
+                            class="text-decoration-none">
+                            <h5 class="product-title">{{ product.name }}</h5>
+                        </a>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="product-price">₹{{ "%.2f"|format(product.price) }}</span>
+                            <div class="rating">
+                                <i class="bi bi-star-fill star"></i>
+                                <span class="rating-text">{{ product.rating }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Features Section -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-md-3">
+                <div class="p-4">
+                    <i class="bi bi-truck display-4 text-primary mb-3"></i>
+                    <h5>Free Shipping</h5>
+                    <p class="text-muted mb-0">On orders above ₹500</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-4">
+                    <i class="bi bi-shield-check display-4 text-primary mb-3"></i>
+                    <h5>Secure Payment</h5>
+                    <p class="text-muted mb-0">100% secure transactions</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-4">
+                    <i class="bi bi-arrow-repeat display-4 text-primary mb-3"></i>
+                    <h5>Easy Returns</h5>
+                    <p class="text-muted mb-0">7-day return policy</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-4">
+                    <i class="bi bi-headset display-4 text-primary mb-3"></i>
+                    <h5>24/7 Support</h5>
+                    <p class="text-muted mb-0">Dedicated customer support</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}My Wishlist - OrderX{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="mb-4"><i class="bi bi-heart me-2"></i>My Wishlist</h2>
+
+    {% if products %}
+    <div class="row g-4">
+        {% for product in products %}
+        <div class="col-6 col-md-4 col-lg-3">
+            <div class="card product-card h-100">
+                <a href="{{ url_for('product_detail', product_id=product.product_id) }}">
+                    <div class="product-image">
+                        {% if product.images and product.images[0] %}
+                        <img src="{{ product.images[0] }}" alt="{{ product.name }}"
+                            onerror="this.src='https://via.placeholder.com/200x200?text=Product'">
+                        {% else %}
+                        <img src="https://via.placeholder.com/200x200?text=Product" alt="{{ product.name }}">
+                        {% endif %}
+                    </div>
+                </a>
+                <div class="card-body">
+                    <span class="product-category">{{ product.category }}</span>
+                    <a href="{{ url_for('product_detail', product_id=product.product_id) }}"
+                        class="text-decoration-none">
+                        <h5 class="product-title">{{ product.name }}</h5>
+                    </a>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="product-price">₹{{ "%.2f"|format(product.price) }}</span>
+                        {% if product.stock > 0 %}
+                        <span class="badge badge-success">In Stock</span>
+                        {% else %}
+                        <span class="badge badge-danger">Out of Stock</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <form action="{{ url_for('add_to_cart', product_id=product.product_id) }}" method="POST"
+                            class="flex-grow-1">
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="btn btn-primary btn-sm w-100" {% if product.stock==0
+                                %}disabled{% endif %}>
+                                <i class="bi bi-cart-plus me-1"></i>Add to Cart
+                            </button>
+                        </form>
+                        <form action="{{ url_for('remove_from_wishlist', product_id=product.product_id) }}"
+                            method="POST">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="icon">
+            <i class="bi bi-heart"></i>
+        </div>
+        <h3>Your wishlist is empty</h3>
+        <p>Save items you love by clicking the heart icon on any product.</p>
+        <a href="{{ url_for('products') }}" class="btn btn-primary btn-lg">
+            <i class="bi bi-bag me-2"></i>Explore Products
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

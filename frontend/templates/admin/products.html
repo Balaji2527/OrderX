@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Products - Admin - OrderX{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="mb-4"><i class="bi bi-box me-2"></i>Product Management</h2>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Seller</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div
+                                    style="width: 50px; height: 50px; background: var(--gray-100); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center;">
+                                    {% if product.images and product.images[0] %}
+                                    <img src="{{ product.images[0] }}" alt="" style="max-width: 100%; max-height: 100%;"
+                                        onerror="this.src='https://via.placeholder.com/50x50?text=P'">
+                                    {% else %}
+                                    <i class="bi bi-image text-muted"></i>
+                                    {% endif %}
+                                </div>
+                                <strong>{{ product.name[:30] }}{% if product.name|length > 30 %}...{% endif %}</strong>
+                            </div>
+                        </td>
+                        <td>{{ product.category }}</td>
+                        <td>₹{{ "%.2f"|format(product.price) }}</td>
+                        <td>{{ product.stock }}</td>
+                        <td>{{ product.seller_name }}</td>
+                        <td>
+                            {% if product.is_approved %}
+                            <span class="badge badge-success">Approved</span>
+                            {% else %}
+                            <span class="badge badge-warning">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                {% if not product.is_approved %}
+                                <form action="{{ url_for('approve_product', product_id=product.product_id) }}"
+                                    method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success" title="Approve">
+                                        <i class="bi bi-check-lg"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                                {% if product.is_approved %}
+                                <form action="{{ url_for('reject_product', product_id=product.product_id) }}"
+                                    method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-danger" title="Reject">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                                <a href="{{ url_for('product_detail', product_id=product.product_id) }}"
+                                    class="btn btn-sm btn-outline-primary" title="View">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

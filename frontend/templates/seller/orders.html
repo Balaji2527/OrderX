@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Orders - Seller - OrderX{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="mb-4"><i class="bi bi-receipt me-2"></i>Customer Orders</h2>
+
+    {% if orders %}
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Products</th>
+                        <th>Total</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td>
+                            <strong>{{ order.order_id[:18] }}...</strong>
+                        </td>
+                        <td>{{ order.user_name }}</td>
+                        <td>
+                            {% for item in order['items'][:2] %}
+                            <small class="d-block">{{ item.name[:20] }}... (x{{ item.quantity }})</small>
+                            {% endfor %}
+                            {% if order['items']|length > 2 %}
+                            <small class="text-muted">+{{ order['items']|length - 2 }} more</small>
+                            {% endif %}
+                        </td>
+                        <td>₹{{ "%.2f"|format(order.total_price) }}</td>
+                        <td>{{ order.order_date[:10] if order.order_date is string else order.order_date.strftime('%d %b
+                            %Y') }}</td>
+                        <td><span class="badge status-{{ order.status }}">{{ order.status|replace('_', ' ')|title
+                                }}</span></td>
+                        <td>
+                            {% if order.status in ['placed', 'packed'] %}
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-outline-primary dropdown-toggle" type="button"
+                                    data-bs-toggle="dropdown">
+                                    Update Status
+                                </button>
+                                <ul class="dropdown-menu">
+                                    {% if order.status == 'placed' %}
+                                    <li>
+                                        <form
+                                            action="{{ url_for('update_order_status_seller', order_id=order.order_id) }}"
+                                            method="POST">
+                                            <input type="hidden" name="status" value="packed">
+                                            <input type="hidden" name="location" value="Warehouse">
+                                            <input type="hidden" name="notes"
+                                                value="Order packed and ready for dispatch">
+                                            <button type="submit" class="dropdown-item">
+                                                <i class="bi bi-box-seam me-2"></i>Mark as Packed
+                                            </button>
+                                        </form>
+                                    </li>
+                                    {% endif %}
+                                    {% if order.status == 'packed' %}
+                                    <li>
+                                        <form
+                                            action="{{ url_for('update_order_status_seller', order_id=order.order_id) }}"
+                                            method="POST">
+                                            <input type="hidden" name="status" value="shipped">
+                                            <input type="hidden" name="location" value="In Transit">
+                                            <input type="hidden" name="notes"
+                                                value="Order shipped with {{ order.delivery_partner }}">
+                                            <button type="submit" class="dropdown-item">
+                                                <i class="bi bi-truck me-2"></i>Mark as Shipped
+                                            </button>
+                                        </form>
+                                    </li>
+                                    {% endif %}
+                                </ul>
+                            </div>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="icon">
+            <i class="bi bi-inbox"></i>
+        </div>
+        <h3>No orders yet</h3>
+        <p>Orders containing your products will appear here.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

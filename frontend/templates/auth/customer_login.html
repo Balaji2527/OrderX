@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Login - OrderX</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+
+<body class="auth-page">
+    <div class="auth-card fade-in">
+        <div class="logo text-center">
+            <div class="mb-3">
+                <i class="bi bi-cart-fill text-success" style="font-size: 3rem;"></i>
+            </div>
+            <h2><i class="bi bi-box-seam me-2"></i>Welcome Back!</h2>
+            <p class="text-muted">Login to continue shopping</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} mb-4" role="alert">
+            <i class="bi bi-exclamation-circle me-2"></i>{{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <div class="mb-4">
+            <button id="google-login-btn" type="button"
+                class="btn btn-white border w-100 btn-lg shadow-sm d-flex align-items-center justify-content-center gap-2 position-relative">
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" width="20">
+                <span class="fw-medium">Sign in with Google</span>
+            </button>
+            <div class="text-center my-3 text-muted small position-relative">
+                <span class="bg-white px-2 position-relative z-1"
+                    style="background-color: var(--bg-light, #f8f9fa)!important;">OR</span>
+                <hr class="position-absolute top-50 start-0 w-100 my-0 z-0">
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('customer_login') }}">
+            <div class="mb-3">
+                <label for="email" class="form-label">Email Address</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                    <input type="email" class="form-control" id="email" name="email" placeholder="Enter your email"
+                        required>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label for="password" class="form-label">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                    <input type="password" class="form-control" id="password" name="password"
+                        placeholder="Enter your password" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-success w-100 btn-lg mb-4">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Login
+            </button>
+        </form>
+
+        <div class="text-center">
+            <p class="text-muted mb-3">Don't have an account? <a href="{{ url_for('customer_register') }}">Sign up</a>
+            </p>
+            <a href="{{ url_for('login') }}" class="text-muted"><i class="bi bi-arrow-left me-1"></i>Back to Role
+                Selection</a>
+        </div>
+
+        <hr class="my-4">
+
+        <div class="text-center">
+            <p class="text-muted small mb-2">Demo Customer Account:</p>
+            <p class="small mb-0"><strong>Email:</strong> customer@orderx.com / <strong>Password:</strong> customer123
+            </p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script>
+        // Firebase Config
+        const firebaseConfig = {
+            apiKey: "AIzaSyDOG6_oIT4O-jCh5Qcw_k5kewiWsmjud2k",
+            authDomain: "orderx-5b2c9.firebaseapp.com",
+            projectId: "orderx-5b2c9",
+            storageBucket: "orderx-5b2c9.firebasestorage.app",
+            messagingSenderId: "423682065804",
+            appId: "1:423682065804:web:53c9fbd0764efdb1a202a9",
+            measurementId: "G-YTYYL5CGQ9"
+        };
+
+        // Initialize Firebase
+        try {
+            firebase.initializeApp(firebaseConfig);
+
+            const googleBtn = document.getElementById('google-login-btn');
+
+            googleBtn.addEventListener('click', () => {
+                const provider = new firebase.auth.GoogleAuthProvider();
+
+                firebase.auth().signInWithPopup(provider)
+                    .then((result) => {
+                        return result.user.getIdToken();
+                    })
+                    .then((idToken) => {
+                        return fetch('/api/auth/google', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({ token: idToken, role: 'customer' })
+                        });
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            window.location.href = data.redirect;
+                        } else {
+                            alert('Login failed: ' + data.error);
+                        }
+                    })
+                    .catch((error) => {
+                        console.error('Error:', error);
+                        alert('Google Sign-In Error: ' + error.message);
+                    });
+            });
+
+        } catch (e) {
+            console.warn("Firebase not initialized", e);
+        }
+    </script>
+</body>
+
+</html>

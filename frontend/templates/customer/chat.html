@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Service - Chat{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow" style="height: 600px;">
+                <div class="card-header bg-primary text-white d-flex align-items-center justify-content-between p-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="bg-white rounded-circle d-flex align-items-center justify-content-center text-primary"
+                            style="width: 40px; height: 40px;">
+                            <i class="bi bi-robot fs-5"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0">OrderX Assistant</h5>
+                            <small class="text-white-50">Online • Typically replies instantly</small>
+                        </div>
+                    </div>
+                    <button class="btn btn-sm btn-outline-light"><i class="bi bi-three-dots-vertical"></i></button>
+                </div>
+
+                <div class="card-body bg-light overflow-auto" id="chatMessages" style="height: 450px;">
+                    <!-- Welcome Message -->
+                    <div class="d-flex mb-3">
+                        <div class="bg-primary text-white p-3 rounded-3 rounded-top-0" style="max-width: 80%;">
+                            <p class="mb-0">Hello {{ current_user.split()[0] if current_user else 'there' }}! 👋 I'm
+                                your OrderX AI Assistant. How can I help you today?</p>
+                        </div>
+                    </div>
+
+                    <!-- Chat History -->
+                    {% for msg in history %}
+                    <div class="d-flex mb-3 {{ 'justify-content-end' if msg.sender == 'user' else '' }}">
+                        <div class="{{ 'bg-white border p-3 rounded-3 rounded-top-0 text-dark' if msg.sender == 'user' else 'bg-primary text-white p-3 rounded-3 rounded-top-0' }}"
+                            style="max-width: 80%;">
+                            <p class="mb-0">{{ msg.text }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    <!-- Suggested Actions -->
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        <button class="btn btn-sm btn-outline-primary rounded-pill suggestion-btn"
+                            data-question="Where is my order?">Where is my order?</button>
+                        <button class="btn btn-sm btn-outline-primary rounded-pill suggestion-btn"
+                            data-question="How do I return an item?">Return policy</button>
+                        <button class="btn btn-sm btn-outline-primary rounded-pill suggestion-btn"
+                            data-question="What are the benefits of Plus?">Plus Membership</button>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-white p-3">
+                    <form id="chatForm" class="d-flex gap-2">
+                        <input type="text" id="chatInput" class="form-control rounded-pill"
+                            placeholder="Type your message..." autocomplete="off">
+                        <button type="submit" class="btn btn-primary rounded-circle" style="width: 45px; height: 45px;">
+                            <i class="bi bi-send-fill"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const chatMessages = document.getElementById('chatMessages');
+        const chatForm = document.getElementById('chatForm');
+        const chatInput = document.getElementById('chatInput');
+
+        // Scroll to bottom on load
+        scrollToBottom();
+
+        function scrollToBottom() {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function addMessage(text, isUser = false) {
+            const div = document.createElement('div');
+            div.className = `d-flex mb-3 ${isUser ? 'justify-content-end' : ''}`;
+
+            const content = document.createElement('div');
+            content.className = isUser
+                ? 'bg-white border p-3 rounded-3 rounded-top-0 text-dark'
+                : 'bg-primary text-white p-3 rounded-3 rounded-top-0';
+            content.style.maxWidth = '80%';
+            content.innerHTML = `<p class="mb-0">${text}</p>`;
+
+            div.appendChild(content);
+            chatMessages.appendChild(div);
+            scrollToBottom();
+        }
+
+        function showTyping() {
+            const div = document.createElement('div');
+            div.className = 'd-flex mb-3 typing-indicator';
+            div.innerHTML = `
+                <div class="bg-white border p-3 rounded-3 rounded-top-0" style="width: 60px;">
+                    <div class="d-flex gap-1 justify-content-center">
+                        <div class="spinner-grow spinner-grow-sm text-secondary" style="width: 6px; height: 6px;" role="status"></div>
+                        <div class="spinner-grow spinner-grow-sm text-secondary" style="width: 6px; height: 6px; animation-delay: 0.2s;" role="status"></div>
+                        <div class="spinner-grow spinner-grow-sm text-secondary" style="width: 6px; height: 6px; animation-delay: 0.4s;" role="status"></div>
+                    </div>
+                </div>
+            `;
+            chatMessages.appendChild(div);
+            scrollToBottom();
+            return div;
+        }
+
+        chatForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const message = chatInput.value.trim();
+            if (!message) return;
+
+            // User Message
+            addMessage(message, true);
+            chatInput.value = '';
+
+            // Show typing
+            const typing = showTyping();
+
+            try {
+                const response = await fetch('{{ url_for("chat_api") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+
+                const data = await response.json();
+                typing.remove();
+
+                if (data.status === 'success') {
+                    addMessage(data.response);
+                } else {
+                    addMessage("Sorry, I'm having trouble connecting right now.");
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                typing.remove();
+                addMessage("Network error. Please try again.");
+            }
+        });
+
+        // Suggestion Chips
+        document.querySelectorAll('.suggestion-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const question = this.getAttribute('data-question');
+                chatInput.value = question;
+                chatForm.dispatchEvent(new Event('submit'));
+            });
+        });
+    });
+</script>
+{% endblock %}

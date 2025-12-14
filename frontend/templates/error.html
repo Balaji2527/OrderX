@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Error {{ error_code }} - OrderX{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center py-5">
+        <div class="display-1 fw-bold text-primary mb-3">{{ error_code }}</div>
+        <h2 class="mb-3">{{ message }}</h2>
+        <p class="text-muted mb-4">Sorry, something went wrong. Please try again or go back to the home page.</p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg">
+            <i class="bi bi-house me-2"></i>Back to Home
+        </a>
+    </div>
+</div>
+{% endblock %}

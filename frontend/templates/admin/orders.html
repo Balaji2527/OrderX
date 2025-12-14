@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Orders - Admin - OrderX{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="mb-4"><i class="bi bi-receipt me-2"></i>Order Management</h2>
+
+    {% if orders %}
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Payment</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td><strong>{{ order.order_id[:15] }}...</strong></td>
+                        <td>{{ order.user_name }}</td>
+                        <td>{{ order['items']|length }} item(s)</td>
+                        <td>₹{{ "%.2f"|format(order.total_price) }}</td>
+                        <td class="text-uppercase">{{ order.payment_method }}</td>
+                        <td>{{ order.order_date[:10] if order.order_date is string else order.order_date.strftime('%d %b
+                            %Y') }}</td>
+                        <td><span class="badge status-{{ order.status }}">{{ order.status|replace('_', ' ')|title
+                                }}</span></td>
+                        <td>
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-outline-primary dropdown-toggle" type="button"
+                                    data-bs-toggle="dropdown">
+                                    Update
+                                </button>
+                                <ul class="dropdown-menu">
+                                    {% for status in ['placed', 'packed', 'shipped', 'out_for_delivery', 'delivered'] %}
+                                    <li>
+                                        <form
+                                            action="{{ url_for('update_order_status_admin', order_id=order.order_id) }}"
+                                            method="POST">
+                                            <input type="hidden" name="status" value="{{ status }}">
+                                            <input type="hidden" name="location" value="Admin Update">
+                                            <input type="hidden" name="notes" value="Status updated by admin">
+                                            <button type="submit"
+                                                class="dropdown-item {% if order.status == status %}active{% endif %}">
+                                                {{ status|replace('_', ' ')|title }}
+                                            </button>
+                                        </form>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="icon">
+            <i class="bi bi-inbox"></i>
+        </div>
+        <h3>No orders yet</h3>
+        <p>Orders will appear here once customers start placing them.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

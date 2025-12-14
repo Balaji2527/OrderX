@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}Order Tracking - {{ order.order_id }} - OrderX{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('orders') }}">My Orders</a></li>
+            <li class="breadcrumb-item active">{{ order.order_id }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Order Status Card -->
+            <div class="card mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-4">
+                        <div>
+                            <h4 class="mb-1">Order #{{ order.order_id }}</h4>
+                            <p class="text-muted mb-0">Placed on {{ order.order_date.strftime('%d %B %Y at %I:%M %p') if
+                                order.order_date is not string else order.order_date[:19] }}</p>
+                        </div>
+                        <span class="badge status-{{ order.status }} fs-6 py-2 px-3">
+                            {{ order.status|replace('_', ' ')|title }}
+                        </span>
+                    </div>
+
+                    <!-- Delay Warning -->
+                    {% if delay_info.is_delayed %}
+                    <div class="delay-warning">
+                        <div class="d-flex align-items-start">
+                            <span class="warning-icon">⚠️</span>
+                            <div>
+                                <strong>Delivery Delayed</strong>
+                                <p class="mb-0 text-muted">Your order is delayed by {{ delay_info.delay_days }} day(s).
+                                    We apologize for the inconvenience.</p>
+                                {% if delay_info.should_offer_coupon %}
+                                <div class="mt-2">
+                                    <small class="text-muted">As compensation, use this coupon on your next
+                                        order:</small>
+                                    <div class="coupon-code">SORRY10</div>
+                                    <small class="text-muted">10% off on your next purchase</small>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Amazon-style Vertical Tracker -->
+                    <h5 class="mb-4">Arriving by {{ order.get('expected_delivery', 'Date Pending') }}</h5>
+
+                    <div class="tracking-vertical ms-3 border-start ps-4 position-relative"
+                        style="border-left: 2px solid #ddd;">
+                        {% set status_steps = [
+                        {'id': 'placed', 'label': 'Ordered', 'date': order.order_date},
+                        {'id': 'shipped', 'label': 'Shipped', 'date': order.get('shipped_date')},
+                        {'id': 'out_for_delivery', 'label': 'Out for Delivery', 'date':
+                        order.get('out_for_delivery_date')},
+                        {'id': 'delivered', 'label': 'Delivered', 'date': order.get('delivered_date')}
+                        ] %}
+
+                        {% set status_order_map = {'placed': 0, 'packed': 1, 'shipped': 2, 'out_for_delivery': 3,
+                        'delivered': 4} %}
+                        {% set current_status_idx = status_order_map.get(order.status, 0) %}
+
+                        {% for step in status_steps %}
+                        {% set step_idx = status_order_map.get(step.id) %}
+                        <div class="mb-5 position-relative">
+                            <!-- Dot -->
+                            <div class="position-absolute translate-middle start-0 bg-white"
+                                style="top: 0; left: -24px !important; margin-left: -1px;">
+                                {% if current_status_idx >= step_idx %}
+                                <i class="bi bi-check-circle-fill text-success fs-4"></i>
+                                {% else %}
+                                <i class="bi bi-circle text-muted fs-4"></i>
+                                {% endif %}
+                            </div>
+
+                            <!-- Content -->
+                            <div>
+                                <h6
+                                    class="fw-bold mb-1 {{ 'text-dark' if current_status_idx >= step_idx else 'text-muted' }}">
+                                    {{ step.label }}</h6>
+                                {% if current_status_idx >= step_idx and step.date %}
+                                <p class="small text-muted mb-0">{{ step.date if step.date is string else
+                                    step.date.strftime('%a, %d %b') }}</p>
+                                {% if step.id == 'shipped' %}
+                                <small class="text-muted d-block">Carrier: {{ order.delivery_partner or 'OrderX
+                                    Logistics' }}</small>
+                                {% endif %}
+                                {% elif step.id == 'delivered' and order.status != 'delivered' %}
+                                <p class="small text-muted mb-0">Expected: {{ order.get('expected_delivery') if
+                                    order.get('expected_delivery') is string else
+                                    order.get('expected_delivery').strftime('%a, %d %b') }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Items -->
+            <div class="card">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0"><i class="bi bi-bag me-2"></i>Order Items</h5>
+                </div>
+                <div class="card-body">
+                    {% for item in order['items'] %}
+                    <div class="d-flex gap-3 {% if not loop.last %}mb-3 pb-3 border-bottom{% endif %}">
+                        <div
+                            style="width: 80px; height: 80px; background: var(--gray-100); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center;">
+                            <img src="{{ item.image or 'https://via.placeholder.com/80x80?text=Product' }}"
+                                alt="{{ item.name }}" style="max-width: 100%; max-height: 100%;"
+                                onerror="this.src='https://via.placeholder.com/80x80?text=Product'">
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">{{ item.name }}</h6>
+                            <p class="text-muted mb-0">Quantity: {{ item.quantity }}</p>
+                        </div>
+                        <div class="text-end">
+                            <span class="fw-bold">₹{{ "%.2f"|format(item.price * item.quantity) }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Delivery Information -->
+            <div class="card mb-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0"><i class="bi bi-truck me-2"></i>Delivery Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <small class="text-muted d-block">Delivery Partner</small>
+                        <strong>{{ order.delivery_partner }}</strong>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted d-block">Expected Delivery</small>
+                        <strong>{{ order.expected_delivery.strftime('%d %B %Y') if order.expected_delivery is not string
+                            else order.expected_delivery[:10] }}</strong>
+                    </div>
+                    <div>
+                        <small class="text-muted d-block">Shipping Address</small>
+                        <address class="mb-0">
+                            {{ order.shipping_address.street }}<br>
+                            {{ order.shipping_address.city }}, {{ order.shipping_address.state }}<br>
+                            {{ order.shipping_address.pincode }}
+                        </address>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="card mb-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0"><i class="bi bi-receipt me-2"></i>Payment Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Payment Method</span>
+                        <span class="text-uppercase">{{ order.payment_method }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Items Total</span>
+                        <span>₹{{ "%.2f"|format(order.total_price) }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Shipping</span>
+                        <span class="text-success">FREE</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <strong>Total</strong>
+                        <strong class="fs-5">₹{{ "%.2f"|format(order.total_price) }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="d-grid gap-2">
+                {% if order.status in ['placed', 'packed'] %}
+                <form action="{{ url_for('cancel_order', order_id=order.order_id) }}" method="POST"
+                    onsubmit="return confirm('Are you sure you want to cancel this order?')">
+                    <button type="submit" class="btn btn-outline-danger w-100">
+                        <i class="bi bi-x-circle me-2"></i>Cancel Order
+                    </button>
+                </form>
+                {% endif %}
+
+                {% if order.status == 'delivered' %}
+                <form action="{{ url_for('reorder', order_id=order.order_id) }}" method="POST">
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="bi bi-arrow-repeat me-2"></i>Reorder These Items
+                    </button>
+                </form>
+                {% endif %}
+
+                <a href="{{ url_for('orders') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-2"></i>Back to Orders
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

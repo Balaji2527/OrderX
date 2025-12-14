@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders - OrderX{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="mb-4"><i class="bi bi-bag me-2"></i>My Orders</h2>
+
+    {% if orders %}
+    <div class="row g-4">
+        {% for order in orders %}
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-white py-3">
+                    <div class="row align-items-center">
+                        <div class="col-md-3">
+                            <small class="text-muted d-block">Order ID</small>
+                            <strong>{{ order.order_id }}</strong>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted d-block">Order Date</small>
+                            <span>{{ order.order_date.strftime('%d %b %Y') if order.order_date is not string else
+                                order.order_date[:10] }}</span>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted d-block">Total</small>
+                            <strong>₹{{ "%.2f"|format(order.total_price) }}</strong>
+                        </div>
+                        <div class="col-md-3 text-md-end">
+                            <span class="badge status-{{ order.status }} fs-6">
+                                {{ order.status|replace('_', ' ')|title }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Order Items Preview -->
+                    <div class="d-flex gap-3 mb-3 flex-wrap">
+                        {% for item in order['items'][:3] %}
+                        <div class="d-flex gap-2 align-items-center">
+                            <div
+                                style="width: 60px; height: 60px; background: var(--gray-100); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center;">
+                                <img src="{{ item.image or 'https://via.placeholder.com/60x60?text=P' }}"
+                                    alt="{{ item.name }}" style="max-width: 100%; max-height: 100%;"
+                                    onerror="this.src='https://via.placeholder.com/60x60?text=P'">
+                            </div>
+                            <div>
+                                <small class="d-block fw-bold text-truncate" style="max-width: 150px;">{{ item.name
+                                    }}</small>
+                                <small class="text-muted">Qty: {{ item.quantity }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% if order['items']|length > 3 %}
+                        <div class="d-flex align-items-center">
+                            <span class="text-muted">+{{ order['items']|length - 3 }} more</span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a href="{{ url_for('order_detail', order_id=order.order_id) }}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-geo-alt me-1"></i>Track Order
+                        </a>
+
+                        {% if order.status in ['placed', 'packed'] %}
+                        <form action="{{ url_for('cancel_order', order_id=order.order_id) }}" method="POST"
+                            class="d-inline" onsubmit="return confirm('Are you sure you want to cancel this order?')">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                <i class="bi bi-x-circle me-1"></i>Cancel Order
+                            </button>
+                        </form>
+                        {% endif %}
+
+                        {% if order.status == 'delivered' %}
+                        <form action="{{ url_for('reorder', order_id=order.order_id) }}" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-success btn-sm">
+                                <i class="bi bi-arrow-repeat me-1"></i>Reorder
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="icon">
+            <i class="bi bi-bag-x"></i>
+        </div>
+        <h3>No orders yet</h3>
+        <p>You haven't placed any orders yet. Start shopping to see your orders here!</p>
+        <a href="{{ url_for('products') }}" class="btn btn-primary btn-lg">
+            <i class="bi bi-bag me-2"></i>Start Shopping
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
