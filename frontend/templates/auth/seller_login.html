@@ -100,17 +100,12 @@
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script id="firebase-config-data" type="application/json">
+        {{ firebase_config | tojson | safe }}
+    </script>
     <script>
         // Firebase Config
-        const firebaseConfig = {
-            apiKey: "AIzaSyDOG6_oIT4O-jCh5Qcw_k5kewiWsmjud2k",
-            authDomain: "orderx-5b2c9.firebaseapp.com",
-            projectId: "orderx-5b2c9",
-            storageBucket: "orderx-5b2c9.firebasestorage.app",
-            messagingSenderId: "423682065804",
-            appId: "1:423682065804:web:53c9fbd0764efdb1a202a9",
-            measurementId: "G-YTYYL5CGQ9"
-        };
+        const firebaseConfig = JSON.parse(document.getElementById('firebase-config-data').textContent);
 
         // Initialize Firebase
         try {

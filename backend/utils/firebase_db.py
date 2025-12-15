@@ -1,8 +1,14 @@
-from firebase_config import get_db, get_auth
-from datetime import datetime, timedelta
-import random
 import json
 import os
+import random
+from datetime import datetime, timedelta
+
+# Local imports (using sys path hack if needed, or relying on run context)
+try:
+    from firebase_config import get_db, get_auth
+except ImportError:
+    # Fallback for IDE or different context
+    from backend.firebase_config import get_db, get_auth
 
 DATA_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'database', 'local_db.json')
 
@@ -40,9 +46,7 @@ def load_db():
                 # But we defined it as a list constant. We need to be careful.
                 # Since DEMO_PRODUCTS is a list of dicts, let's replace it.
                 global DEMO_PRODUCTS
-                # Forcing update from code constants for this run to add trending items
-                # DEMO_PRODUCTS = data['products']
-                pass
+                DEMO_PRODUCTS = data['products']
             if 'carts' in data: demo_carts.update(data['carts'])
             if 'wishlists' in data: demo_wishlists.update(data['wishlists'])
             if 'orders' in data: demo_orders.update(data['orders'])

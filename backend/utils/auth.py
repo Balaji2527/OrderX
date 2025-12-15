@@ -2,6 +2,7 @@ from functools import wraps
 from flask import session, redirect, url_for, flash
 import hashlib
 import uuid
+from datetime import datetime
 
 def hash_password(password):
     """Hash password using SHA-256."""
@@ -46,7 +47,6 @@ def role_required(roles):
 
 def generate_order_id():
     """Generate a unique order ID."""
-    from datetime import datetime
     date_str = datetime.now().strftime('%Y%m%d')
     unique_id = str(uuid.uuid4())[:8].upper()
     return f"ORD-{date_str}-{unique_id}"

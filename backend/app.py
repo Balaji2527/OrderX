@@ -34,7 +34,8 @@ def inject_globals():
         'cart_count': cart_count,
         'current_user': session.get('name'),
         'current_role': session.get('role'),
-        'categories': db.get_categories()
+        'categories': db.get_categories(),
+        'firebase_config': app.config['FIREBASE_CONFIG']
     }
 
 # ============== HOME & GENERAL ROUTES ==============
