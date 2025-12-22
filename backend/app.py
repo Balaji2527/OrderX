@@ -1,3 +1,7 @@
+"""
+OrderX E-commerce Portal - Main Flask Application
+Handles all web routes, API endpoints, and context processors.
+"""
 import os
 import io
 from datetime import datetime
@@ -1042,12 +1046,12 @@ def api_search():
 # ============== ERROR HANDLERS ==============
 
 @app.errorhandler(404)
-def page_not_found(e):
+def page_not_found(_):
     """404 error handler."""
     return render_template('error.html', error_code=404, message='Page not found'), 404
 
 @app.errorhandler(500)
-def internal_error(e):
+def internal_error(_):
     """500 error handler."""
     return render_template('error.html', error_code=500, message='Something went wrong'), 500
 

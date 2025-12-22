@@ -1,9 +1,14 @@
+"""
+Configuration module for OrderX.
+Handles environment variables and application settings.
+"""
 import os
 from dotenv import load_dotenv
 
 load_dotenv()
 
 class Config:
+    """App configuration class."""
     SECRET_KEY = os.environ.get('SECRET_KEY') or 'orderx-super-secret-key-2024'
     DIALOGFLOW_PROJECT_ID = os.environ.get('DIALOGFLOW_PROJECT_ID') or 'your-project-id'
     GOOGLE_APPLICATION_CREDENTIALS = os.environ.get('GOOGLE_APPLICATION_CREDENTIALS') or 'serviceAccountKey.json'

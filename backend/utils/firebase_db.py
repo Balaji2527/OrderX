@@ -1,3 +1,7 @@
+"""
+Firebase Database Wrapper with Local Fallback.
+Handles all CRUD operations for products, users, orders, and more.
+"""
 import json
 import os
 import random

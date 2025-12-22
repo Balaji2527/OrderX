@@ -1,3 +1,7 @@
+"""
+Recommendation System Utilities.
+Provides rule-based product recommendations and delivery checks.
+"""
 from datetime import datetime
 from utils.firebase_db import get_database
 

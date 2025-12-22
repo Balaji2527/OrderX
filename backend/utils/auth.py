@@ -1,3 +1,7 @@
+"""
+Authentication and Authorization Utilities.
+Provides decorators and helper functions for user security.
+"""
 import hashlib
 import uuid
 from datetime import datetime
