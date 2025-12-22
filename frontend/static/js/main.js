@@ -1,9 +1,6 @@
-/**
- * OrderX E-commerce Portal - Main JavaScript
- * Handles cart operations, AJAX requests, form validation, and dynamic UI
- */
 
-document.addEventListener('DOMContentLoaded', function() {
+
+document.addEventListener('DOMContentLoaded', function () {
     // Initialize components
     initSearchAutocomplete();
     initQuantityControls();
@@ -37,10 +34,10 @@ function initSearchAutocomplete() {
     `;
     searchInput.parentElement.appendChild(resultsContainer);
 
-    searchInput.addEventListener('input', function() {
+    searchInput.addEventListener('input', function () {
         clearTimeout(timeout);
         const query = this.value.trim();
-        
+
         if (query.length < 2) {
             resultsContainer.style.display = 'none';
             return;
@@ -50,7 +47,7 @@ function initSearchAutocomplete() {
             try {
                 const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
                 const results = await response.json();
-                
+
                 if (results.length > 0) {
                     resultsContainer.innerHTML = results.map(item => `
                         <a href="/product/${item.id}" class="search-result-item" style="
@@ -68,7 +65,7 @@ function initSearchAutocomplete() {
                         </a>
                     `).join('');
                     resultsContainer.style.display = 'block';
-                    
+
                     // Add hover effects
                     resultsContainer.querySelectorAll('.search-result-item').forEach(item => {
                         item.addEventListener('mouseenter', () => item.style.background = '#f8fafc');
@@ -84,7 +81,7 @@ function initSearchAutocomplete() {
     });
 
     // Hide results when clicking outside
-    document.addEventListener('click', function(e) {
+    document.addEventListener('click', function (e) {
         if (!searchInput.parentElement.contains(e.target)) {
             resultsContainer.style.display = 'none';
         }
@@ -132,9 +129,9 @@ function initFormValidation() {
     // Password confirmation
     const confirmPassword = document.getElementById('confirm_password');
     const password = document.getElementById('password');
-    
+
     if (confirmPassword && password) {
-        confirmPassword.addEventListener('input', function() {
+        confirmPassword.addEventListener('input', function () {
             if (this.value !== password.value) {
                 this.setCustomValidity('Passwords do not match');
             } else {
@@ -146,7 +143,7 @@ function initFormValidation() {
     // PIN code validation
     const pincode = document.getElementById('pincode');
     if (pincode) {
-        pincode.addEventListener('input', function() {
+        pincode.addEventListener('input', function () {
             this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);
         });
     }
@@ -154,7 +151,7 @@ function initFormValidation() {
     // Phone number validation
     const phone = document.getElementById('phone');
     if (phone) {
-        phone.addEventListener('input', function() {
+        phone.addEventListener('input', function () {
             this.value = this.value.replace(/[^0-9+\-\s]/g, '');
         });
     }
@@ -179,7 +176,7 @@ function initAlertDismiss() {
  */
 function initAnimations() {
     const animatedElements = document.querySelectorAll('.fade-in, .slide-in-left, .slide-in-right');
-    
+
     if ('IntersectionObserver' in window) {
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
@@ -209,9 +206,9 @@ async function addToCart(productId, quantity = 1) {
             },
             body: JSON.stringify({ product_id: productId, quantity: quantity })
         });
-        
+
         const data = await response.json();
-        
+
         if (data.success) {
             // Update cart badge
             const cartBadge = document.querySelector('.cart-badge .badge');
@@ -226,7 +223,7 @@ async function addToCart(productId, quantity = 1) {
                     cartLink.appendChild(badge);
                 }
             }
-            
+
             // Show success toast
             showToast('Product added to cart!', 'success');
         } else {
@@ -257,7 +254,7 @@ function showToast(message, type = 'info') {
     `;
     toast.textContent = message;
     document.body.appendChild(toast);
-    
+
     setTimeout(() => {
         toast.style.animation = 'slideOut 0.3s ease forwards';
         setTimeout(() => toast.remove(), 300);
@@ -282,5 +279,5 @@ document.head.appendChild(style);
  * Update demo passwords to hashed values
  * (This is just for reference - actual hashing happens server-side)
  */
-console.log('🚀 OrderX E-commerce Portal loaded!');
-console.log('📧 Demo accounts available - check login page for credentials');
+// 🚀 OrderX E-commerce Portal loaded!
+// Demo accounts available - check login page for credentials

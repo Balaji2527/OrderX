@@ -1,3 +1,4 @@
+from datetime import datetime
 from utils.firebase_db import get_database
 
 def get_recommendations(user_id, limit=8):
@@ -174,7 +175,6 @@ def check_delivery_delay(order):
     - delay_days: int
     - should_offer_coupon: bool
     """
-    from datetime import datetime
     
     if order.get('status') == 'delivered':
         return {'is_delayed': False, 'delay_days': 0, 'should_offer_coupon': False}

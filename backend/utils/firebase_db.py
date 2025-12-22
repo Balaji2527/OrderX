@@ -2,6 +2,7 @@ import json
 import os
 import random
 from datetime import datetime, timedelta
+from utils.auth import generate_order_id
 
 # Local imports (using sys path hack if needed, or relying on run context)
 try:
@@ -475,7 +476,13 @@ class FirebaseDB:
         else:
             query = users_ref.get()
         
-        return [{'user_id': doc.id, **doc.to_dict()} for doc in query]
+        results = []
+        for doc in query:
+            data = doc.to_dict()
+            data['user_id'] = doc.id
+            results.append(data)
+        
+        return results
     
     # ============== PRODUCT OPERATIONS ==============
     
@@ -498,7 +505,12 @@ class FirebaseDB:
         if category:
             query = query.where('category', '==', category)
         
-        return [{'product_id': doc.id, **doc.to_dict()} for doc in query.get()]
+        results = []
+        for doc in query.get():
+            data = doc.to_dict()
+            data['product_id'] = doc.id
+            results.append(data)
+        return results
     
     def get_product_by_id(self, product_id):
         """Get product by ID."""
@@ -552,7 +564,12 @@ class FirebaseDB:
             return [p for p in DEMO_PRODUCTS if p['seller_id'] == seller_id]
         
         query = self.db.collection('products').where('seller_id', '==', seller_id).get()
-        return [{'product_id': doc.id, **doc.to_dict()} for doc in query]
+        results = []
+        for doc in query:
+            data = doc.to_dict()
+            data['product_id'] = doc.id
+            results.append(data)
+        return results
     
     def search_products(self, query_text):
         """Search products by name or description."""
@@ -740,7 +757,6 @@ class FirebaseDB:
     
     def create_order(self, order_data):
         """Create a new order."""
-        from utils.auth import generate_order_id
         
         order_id = generate_order_id()
         order_data['order_id'] = order_id
@@ -783,7 +799,11 @@ class FirebaseDB:
         
         # Fetch without order_by to avoid index requirement
         query = self.db.collection('orders').where('user_id', '==', user_id).get()
-        results = [{'order_id': doc.id, **doc.to_dict()} for doc in query]
+        results = []
+        for doc in query:
+            data = doc.to_dict()
+            data['order_id'] = doc.id
+            results.append(data)
         
         # Sort in Python
         results.sort(key=lambda x: x.get('order_date', ''), reverse=True)
@@ -796,7 +816,11 @@ class FirebaseDB:
         
         # Fetch all orders without ordering
         query = self.db.collection('orders').get()
-        results = [{'order_id': doc.id, **doc.to_dict()} for doc in query]
+        results = []
+        for doc in query:
+            data = doc.to_dict()
+            data['order_id'] = doc.id
+            results.append(data)
         
         # Sort in Python
         results.sort(key=lambda x: x.get('order_date', ''), reverse=True)
