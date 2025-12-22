@@ -2,13 +2,12 @@ import json
 import os
 import random
 from datetime import datetime, timedelta
-from utils.auth import generate_order_id
 
-# Local imports (using sys path hack if needed, or relying on run context)
+# Local imports
+from utils.auth import generate_order_id
 try:
     from firebase_config import get_db, get_auth
 except ImportError:
-    # Fallback for IDE or different context
     from backend.firebase_config import get_db, get_auth
 
 DATA_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'database', 'local_db.json')

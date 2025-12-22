@@ -1,5 +1,6 @@
 import os
 import io
+from datetime import datetime
 from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify, send_file
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import letter
@@ -8,7 +9,6 @@ from utils.auth import hash_password, verify_password, login_required, role_requ
 from utils.firebase_db import get_database
 from utils.recommendations import get_recommendations, get_similar_products, check_delivery_delay
 from utils.chatbot import detect_intent_texts
-from datetime import datetime
 
 # Calculate paths relative to this file (backend/app.py)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
