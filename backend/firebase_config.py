@@ -1,3 +1,7 @@
+"""
+Firebase Admin SDK Configuration.
+Initializes the Firebase app and provides access to Firestore and Auth services.
+"""
 import os
 import firebase_admin
 from firebase_admin import credentials, firestore, auth

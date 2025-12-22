@@ -1,3 +1,7 @@
+"""
+Chatbot Utilities using Dialogflow.
+Provides intent detection for the OrderX customer support chatbot.
+"""
 import os
 
 # Try importing Dialogflow, handle missing dependency
