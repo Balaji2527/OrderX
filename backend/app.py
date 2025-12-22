@@ -1,4 +1,7 @@
-from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify
+from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify, send_file
+import io
+from reportlab.pdfgen import canvas
+from reportlab.lib.pagesizes import letter
 from config import Config
 from utils.auth import hash_password, verify_password, login_required, role_required, generate_order_id, generate_coupon_code
 from utils.firebase_db import get_database
@@ -610,6 +613,98 @@ def order_detail(order_id):
     return render_template('customer/order_tracking.html', 
                          order=order,
                          delay_info=delay_info)
+
+@app.route('/order/<order_id>/invoice')
+@login_required
+def download_invoice(order_id):
+    """Download order invoice as PDF."""
+    order = db.get_order_by_id(order_id)
+    
+    if not order:
+        flash('Order not found.', 'danger')
+        return redirect(url_for('orders'))
+    
+    # Check if user owns this order (or is admin)
+    if order['user_id'] != session['user_id'] and session.get('role') != 'admin':
+        flash('You do not have permission to download this invoice.', 'danger')
+        return redirect(url_for('orders'))
+    
+    # Generate PDF
+    buffer = io.BytesIO()
+    p = canvas.Canvas(buffer, pagesize=letter)
+    width, height = letter
+    
+    # Header
+    p.setFont("Helvetica-Bold", 20)
+    p.drawCentredString(width/2, height - 50, "ORDERX - INVOICE")
+    
+    p.setFont("Helvetica", 10)
+    p.drawString(50, height - 80, f"Order ID: {order['order_id']}")
+    
+    # Handle both datetime and string dates
+    order_date = order.get('order_date')
+    if isinstance(order_date, datetime):
+        date_str = order_date.strftime('%d %b %Y %H:%M')
+    else:
+        date_str = str(order_date)[:16]
+        
+    p.drawString(50, height - 95, f"Date: {date_str}")
+    p.drawString(50, height - 110, f"Customer: {order.get('user_name', 'N/A')}")
+    
+    # Shipping Address
+    p.setFont("Helvetica-Bold", 12)
+    p.drawString(50, height - 140, "Shipping Address:")
+    p.setFont("Helvetica", 10)
+    addr = order.get('shipping_address', {})
+    p.drawString(50, height - 155, f"{addr.get('street', '')}")
+    p.drawString(50, height - 170, f"{addr.get('city', '')}, {addr.get('state', '')} - {addr.get('pincode', '')}")
+    
+    # Items Table Header
+    p.line(50, height - 190, width - 50, height - 190)
+    p.setFont("Helvetica-Bold", 10)
+    p.drawString(50, height - 205, "Product Name")
+    p.drawString(350, height - 205, "Qty")
+    p.drawString(400, height - 205, "Unit Price")
+    p.drawString(480, height - 205, "Total")
+    p.line(50, height - 210, width - 50, height - 210)
+    
+    # Items
+    y = height - 230
+    p.setFont("Helvetica", 10)
+    for item in order.get('items', []):
+        # Truncate long names
+        name = item.get('name', 'Product')
+        if len(name) > 45:
+            name = name[:42] + "..."
+            
+        p.drawString(50, y, name)
+        p.drawString(350, y, str(item.get('quantity', 1)))
+        p.drawString(400, y, f"Rs {item.get('price', 0):.2f}")
+        p.drawString(480, y, f"Rs {(item.get('price', 0) * item.get('quantity', 1)):.2f}")
+        y -= 20
+        
+        # New page if content exceeds height
+        if y < 100:
+            p.showPage()
+            y = height - 50
+            p.setFont("Helvetica", 10)
+            
+    # Totals
+    y -= 10
+    p.line(50, y+15, width - 50, y+15)
+    p.setFont("Helvetica-Bold", 12)
+    p.drawString(350, y - 5, "Grand Total:")
+    p.drawString(480, y - 5, f"Rs {order.get('total_price', 0):.2f}")
+    
+    # Footer
+    p.setFont("Helvetica-Oblique", 8)
+    p.drawCentredString(width/2, 30, "Thank you for shopping with OrderX!")
+    
+    p.showPage()
+    p.save()
+    
+    buffer.seek(0)
+    return send_file(buffer, as_attachment=True, download_name=f"Invoice_{order_id}.pdf", mimetype='application/pdf')
 
 @app.route('/order/<order_id>/reorder', methods=['POST'])
 @login_required
