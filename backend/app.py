@@ -1065,4 +1065,11 @@ if __name__ == '__main__':
     print("   Admin: admin@orderx.com / admin123")
     print("   Seller: seller@orderx.com / seller123")
     print("   Customer: customer@orderx.com / customer123")
-    app.run(debug=True, port=5000)
+    
+    # Only enable debug mode for local development
+    is_production = os.environ.get('VERCEL_ENV') == 'production'
+    app.run(debug=not is_production, port=5000)
+
+# Vercel serverless function handler
+# This allows Vercel to import and use the Flask app
+app = app

@@ -50,3 +50,9 @@ backend/utils/__pycache__/
 
 # Gemini Agent
 .gemini/
+
+# Vercel
+.vercel
+.vercel/
+*.vercel.json.backup
+

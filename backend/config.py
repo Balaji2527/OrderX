@@ -23,4 +23,5 @@ class Config:
         'measurementId': os.environ.get('FIREBASE_MEASUREMENT_ID')
     }
     
-    DEBUG = True
+    # Disable debug mode in production (Vercel)
+    DEBUG = os.environ.get('VERCEL_ENV') != 'production'
